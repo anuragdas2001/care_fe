@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearch } from "@tanstack/react-router";
 import dayjs from "dayjs";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -17,8 +18,8 @@ import { usePatientContext } from "@/hooks/usePatientUser";
 import mutate from "@/Utils/request/mutate";
 import query from "@/Utils/request/query";
 import { goBack } from "@/Utils/utils";
+import { ButtonLink } from "@/components/Common/ButtonLink";
 import { navigate } from "@/lib/router/navigate";
-import { useQueryParams } from "@/lib/router/queryParams";
 import { PublicPatientRead } from "@/types/emr/patient/patient";
 import publicPatientApi from "@/types/emr/patient/publicPatientApi";
 import PublicAppointmentApi from "@/types/scheduling/PublicAppointmentApi";
@@ -109,7 +110,9 @@ export default function PatientSelect({
   staffId: string;
 }) {
   const { t } = useTranslation();
-  const [{ slotId, reason }] = useQueryParams();
+  const { slotId, reason } = useSearch({
+    from: "/_patient/facility/$facilityId/appointments/$staffId/patient-select",
+  });
   const [selectedPatient, setSelectedPatient] = useState<string | null>(null);
 
   const patientUserContext = usePatientContext();
@@ -134,6 +137,7 @@ export default function PatientSelect({
       navigate({
         to: "/facility/$facilityId/appointments/$staffId/book-appointment",
         params: { facilityId, staffId },
+        replace: true,
       });
     }
   }, [facilityId, staffId, tokenData, slotId, t]);
@@ -200,7 +204,7 @@ export default function PatientSelect({
 
     createAppointment({
       patient: selectedPatientData.id,
-      note: reason,
+      note: reason ?? "",
     });
   };
 
@@ -221,23 +225,19 @@ export default function PatientSelect({
       </div>
       <div className="flex flex-col sm:flex-row gap-2 justify-between items-center my-6">
         <h3>{t("select_register_patient")}</h3>
-        <Button
+        <ButtonLink
           variant="primary_gradient"
           className="w-full sm:w-auto"
-          onClick={() =>
-            navigate({
-              to: "/facility/$facilityId/appointments/$staffId/patient-registration",
-              params: { facilityId, staffId },
-              search: {
-                slotId,
-                reason,
-              },
-            })
-          }
+          to="/facility/$facilityId/appointments/$staffId/patient-registration"
+          params={{ facilityId, staffId }}
+          search={{
+            slotId,
+            reason,
+          }}
         >
           <span className="bg-linear-to-b from-white/15 to-transparent"></span>
           {t("add_new_patient")}
-        </Button>
+        </ButtonLink>
       </div>
       <div className="flex flex-col justify-center space-y-4">
         {isLoading ? (
