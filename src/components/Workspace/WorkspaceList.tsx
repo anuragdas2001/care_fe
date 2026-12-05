@@ -35,7 +35,9 @@ import { TableSkeleton } from "@/components/Common/SkeletonLoading";
 import useAuthUser from "@/hooks/useAuthUser";
 import useFilters from "@/hooks/useFilters";
 
+import { ButtonHrefLink } from "@/components/Common/ButtonHrefLink";
 import { HrefLink } from "@/lib/router/HrefLink";
+import { workspaceListSearch } from "@/lib/router/search/encounter";
 import {
   isWorkspaceStatus,
   WORKSPACE_STATUSES,
@@ -59,8 +61,8 @@ export function WorkspaceList({ scope }: WorkspaceListProps) {
   const user = useAuthUser();
   const searchId = useId();
   const { qParams, updateQuery, Pagination, resultsPerPage } = useFilters({
+    schema: workspaceListSearch,
     limit: 15,
-    disableCache: true,
   });
   const listDescription = {
     instance: "workspace_instance_description",
@@ -104,12 +106,13 @@ export function WorkspaceList({ scope }: WorkspaceListProps) {
             {t(listDescription)}
           </p>
         </div>
-        <Button asChild className="h-10 shrink-0 sm:h-9">
-          <HrefLink href={`${scope.basePath}/create`}>
-            <Plus className="size-4" aria-hidden="true" />
-            {t("create_workspace")}
-          </HrefLink>
-        </Button>
+        <ButtonHrefLink
+          className="h-10 shrink-0 sm:h-9"
+          href={`${scope.basePath}/create`}
+        >
+          <Plus className="size-4" aria-hidden="true" />
+          {t("create_workspace")}
+        </ButtonHrefLink>
       </div>
 
       <div>
@@ -238,14 +241,14 @@ export function WorkspaceList({ scope }: WorkspaceListProps) {
                     </p>
                   </TableCell>
                   <TableCell className="px-4 py-3 text-right">
-                    <Button asChild variant="outline" size="sm">
-                      <HrefLink
-                        href={`${scope.basePath}/${workspace.id}/edit`}
-                        aria-label={`${t("edit")}: ${workspace.name}`}
-                      >
-                        {t("edit")}
-                      </HrefLink>
-                    </Button>
+                    <ButtonHrefLink
+                      variant="outline"
+                      size="sm"
+                      href={`${scope.basePath}/${workspace.id}/edit`}
+                      aria-label={`${t("edit")}: ${workspace.name}`}
+                    >
+                      {t("edit")}
+                    </ButtonHrefLink>
                   </TableCell>
                 </TableRow>
               ))}

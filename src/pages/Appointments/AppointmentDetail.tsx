@@ -86,6 +86,7 @@ import { getPermissions } from "@/common/Permissions";
 import { ChargeItemsSection } from "@/components/Billing/ChargeItems/ChargeItemsSection";
 import { Avatar } from "@/components/Common/Avatar";
 import BackButton from "@/components/Common/BackButton";
+import { ButtonLink } from "@/components/Common/ButtonLink";
 import Loading from "@/components/Common/Loading";
 import Page from "@/components/Common/Page";
 import { RichTextEditor } from "@/components/Common/RichTextEditor";
@@ -106,6 +107,7 @@ import { usePermissions } from "@/context/PermissionContext";
 import { useShortcutSubContext } from "@/context/ShortcutContext";
 import { navigate } from "@/lib/router/navigate";
 import { useQueryParams } from "@/lib/router/queryParams";
+import { appointmentShowSearch } from "@/lib/router/search/appointments";
 import { cn } from "@/lib/utils";
 import { AppointmentDateSelection } from "@/pages/Appointments/BookAppointment/AppointmentDateSelection";
 import { AppointmentSlotPicker } from "@/pages/Appointments/BookAppointment/AppointmentSlotPicker";
@@ -128,9 +130,9 @@ export default function AppointmentDetail(props: Props) {
   const queryClient = useQueryClient();
   const { facility, facilityId, isFacilityLoading } = useCurrentFacility();
   const { hasPermission } = usePermissions();
-  const [params, setQueryParams] = useQueryParams();
+  const [params, setQueryParams] = useQueryParams(appointmentShowSearch);
   const { showSuccess } = params;
-  const [{ from_queue }] = useQueryParams();
+  const [{ from_queue }] = useQueryParams(appointmentShowSearch);
 
   useShortcutSubContext("facility:appointment");
 
@@ -344,6 +346,7 @@ export default function AppointmentDetail(props: Props) {
                     appointment={appointment}
                     token={appointment.token}
                     facility={facility}
+                    canWriteToken={canWriteToken}
                   />
                 </div>
               </>
@@ -472,23 +475,19 @@ export default function AppointmentDetail(props: Props) {
                       <EyeIcon className="size-4" />
                       {t("view_encounter")}
                     </Button>
-                    <Button
+                    <ButtonLink
                       variant="outline"
                       size="sm"
-                      onClick={() =>
-                        navigate({
-                          to: "/facility/$facilityId/patient/$patientId/{-$tab}",
-                          params: {
-                            facilityId: facility.id,
-                            patientId: appointment.patient.id,
-                          },
-                        })
-                      }
                       className="flex items-center gap-2"
+                      to="/facility/$facilityId/patient/$patientId/{-$tab}"
+                      params={{
+                        facilityId: facility.id,
+                        patientId: appointment.patient.id,
+                      }}
                     >
                       <PersonIcon className="size-4" />
                       {t("view_patient")}
-                    </Button>
+                    </ButtonLink>
                   </div>
                 </CardContent>
               </Card>
@@ -529,14 +528,14 @@ export default function AppointmentDetail(props: Props) {
                             appointment.token_slot.availability.schedule
                           }
                           redirectQueryParams={referralEncounterParams}
-                          defaultOpen={from_queue === "true"}
+                          defaultOpen={from_queue === true}
                           defaultStatus={EncounterStatus.IN_PROGRESS}
+                          disabled={referralContextLoading}
                           trigger={
                             <QuickAction
                               icon={<PlusSquare className="text-primary-500" />}
                               title={t("start_consultation")}
                               actionId="start-consultation"
-                              disabled={referralContextLoading}
                             />
                           }
                           onSuccess={() => {

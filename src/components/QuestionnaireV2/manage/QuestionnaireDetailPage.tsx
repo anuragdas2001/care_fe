@@ -27,6 +27,7 @@ import { useCanWriteQuestionnaire } from "@/components/QuestionnaireV2/useCanWri
 
 import { navigate } from "@/lib/router/navigate";
 import { useQueryParams } from "@/lib/router/queryParams";
+import { questionnaireShowSearch } from "@/lib/router/search/admin";
 import {
   QUESTIONNAIRE_STATUS_COLORS,
   QuestionnaireScope,
@@ -39,6 +40,7 @@ import { goBack } from "@/Utils/utils";
 import { buildUpdateBody } from "@/components/QuestionnaireV2/shared/buildUpdateBody";
 import { downloadQuestionnaireJson } from "@/components/QuestionnaireV2/shared/downloadQuestionnaireJson";
 import { useNavigationBlocker } from "@/hooks/useNavigationBlocker";
+import { HrefLink } from "@/lib/router/HrefLink";
 import { BasicInformationCard } from "./BasicInformationCard";
 import { CloneQuestionnaireDialog } from "./CloneQuestionnaireDialog";
 import { FormPropertiesSidebar } from "./FormPropertiesSidebar";
@@ -77,7 +79,7 @@ export function QuestionnaireDetailPage({
     useState<OrganizationSelection | null>(null);
   // `?tab=versions` deep-links straight to the Versions tab — it's how the
   // revision page's Back button returns to the tab it was opened from.
-  const [{ tab }] = useQueryParams();
+  const [{ tab }] = useQueryParams(questionnaireShowSearch);
   const { canWrite, isLoading: isPermissionLoading } =
     useCanWriteQuestionnaire(scope);
 
@@ -209,11 +211,10 @@ export function QuestionnaireDetailPage({
                 <Breadcrumb>
                   <BreadcrumbList>
                     <BreadcrumbItem>
-                      <BreadcrumbLink
-                        onClick={() => navigate({ href: scope.basePath })}
-                        className="cursor-pointer"
-                      >
-                        {t("questionnaire_other")}
+                      <BreadcrumbLink asChild className="cursor-pointer">
+                        <HrefLink href={scope.basePath}>
+                          {t("questionnaire_other")}
+                        </HrefLink>
                       </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbSeparator />
@@ -323,9 +324,7 @@ export function QuestionnaireDetailPage({
                   {canWrite && (
                     <LabeledActionButton
                       label={t("edit_questions")}
-                      onClick={() =>
-                        navigate({ href: `${scope.basePath}/${id}/edit` })
-                      }
+                      href={`${scope.basePath}/${id}/edit`}
                     >
                       <SquarePen className="size-4" />
                       {t("edit_questions")}
@@ -333,11 +332,7 @@ export function QuestionnaireDetailPage({
                   )}
                   <LabeledActionButton
                     label={t("check_how_form_looks")}
-                    onClick={() =>
-                      navigate({
-                        href: `${scope.basePath}/${id}/edit?mode=preview`,
-                      })
-                    }
+                    href={`${scope.basePath}/${id}/edit?mode=preview`}
                   >
                     <Eye className="size-4" />
                     {t("preview_form")}

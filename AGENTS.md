@@ -37,7 +37,7 @@ Detailed guidance is split into focused files so agents only load what's relevan
 - [`docs/local-development.md`](docs/local-development.md) — Backend + frontend setup, local credentials, dev/build/lint commands.
 - [`docs/testing.md`](docs/testing.md) — Playwright E2E setup, commands, DB snapshot workflow, and writing tests.
 - [`docs/architecture.md`](docs/architecture.md) — Routing (TanStack Router), API layer, state management, UI components, plugins, auth, key directories, and config. For a quick start on routes, see [Routing](#routing-tanstack-router) below.
-- [`docs/care-apps-architecture-note.md`](docs/care-apps-architecture-note.md), [`docs/care-apps-local-dev.md`](docs/care-apps-local-dev.md), [`docs/care-apps-override-architecture.md`](docs/care-apps-override-architecture.md) — Plugin system deep dives.
+- [`docs/care-apps-architecture-note.md`](docs/care-apps-architecture-note.md), [`docs/care-apps-local-dev.md`](docs/care-apps-local-dev.md), [`docs/care-apps-override-architecture.md`](docs/care-apps-override-architecture.md), [`docs/care-apps-plugin-overrides.md`](docs/care-apps-plugin-overrides.md) — Plugin system deep dives.
 - [`tests/PLAYWRIGHT_GUIDE.md`](tests/PLAYWRIGHT_GUIDE.md) — Complete Playwright patterns for form interactions, selectors, assertions, and helpers.
 
 ## Quick Commands
@@ -45,6 +45,7 @@ Detailed guidance is split into focused files so agents only load what's relevan
 - `portless` — **Preferred** way to start the dev server (see [Dev Servers](#dev-servers-portless))
 - `npm run dev` — Start dev server directly at http://localhost:4000 (only if portless is unavailable)
 - `npm run build` — Production build (takes 2+ minutes, set timeout to 180s+)
+- `npm run typecheck` — Type check with TypeScript (`tsc --noEmit`)
 - `npm run lint` — Run ESLint (takes 85s+, set timeout to 120s+)
 - `npm run lint-fix` — ESLint with auto-fix
 - `npm run format` — Prettier formatting
@@ -134,6 +135,7 @@ File name rules:
 | Link to a known page                                               | `<Link to="/facility/$facilityId/overview" params={{ facilityId }}>` from `@tanstack/react-router`      |
 | Navigate in an event handler or a callback                         | `navigate({ to, params, search, replace })` from `@/lib/router/navigate`                                |
 | Link or navigate to a URL built at runtime (from the API, a param) | `<HrefLink href={url}>` from `@/lib/router/HrefLink`, or `navigate({ href: url })`                      |
+| Link that looks like a button                                      | `<ButtonLink variant to params>` (`@/components/Common/ButtonLink`), or `<ButtonHrefLink href>`         |
 | Redirect while the component renders                               | `<Navigate to="…" params={…} replace />` from `@tanstack/react-router`                                  |
 | Read path params in a shared component                             | `useParams({ strict: false })`, or `useRouteParams("/facility/:facilityId")` (`@/hooks/useRouteParams`) |
 | Read or write the query string                                     | `useQueryParams()` from `@/lib/router/queryParams`. For list filters and pages, `useFilters`            |
@@ -153,7 +155,7 @@ TypeScript checks `to`, `params` and `search` against the route tree, so `tsc` f
 
 ### Debug
 
-- The dev server shows the TanStack Router devtools (a button at the bottom right of the page).
+- The dev server shows the TanStack Router devtools (a button at the bottom right of the page) when `REACT_ENABLED_DEV_TOOLS` includes `tanstack-router` (add `tanstack-query` for the TanStack Query devtools).
 - In the browser console, `__TSR_ROUTER__.state.matches.map((m) => m.routeId)` shows the routes that match the current URL.
 
 ## Git Workflow
